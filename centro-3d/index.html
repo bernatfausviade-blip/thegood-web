@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Good · El centro en 3D</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Cormorant+Garamond:wght@300&family=Inter+Tight:wght@500&family=Archivo:wght@600..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+/* VOICE: calmado, cálido, preciso — un centro de salud premium
+   IDEA: la maqueta de arquitecto que te enseñan antes de abrir
+   PICTURE: el modelo 3D del local, girando sobre fondo arena
+   COLOUR and TYPE: arena #D6C8B4, negro cálido #1B1917, crema #F5F0E8; Bodoni Moda + Inter
+   LAYOUT: cabecera breve, maqueta grande + panel de zona, zonas debajo */
+:root{color-scheme:light;--bg:#F5F0E8;--ink:#1B1917;--sand:#D6C8B4;--taupe:#5C4A3C;--muted:#4E4943;--line:#BDB3A6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Bodoni Moda',Georgia,serif;font-weight:500;margin:0;line-height:1.05;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--taupe);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;padding:18px max(5vw,16px);border-bottom:1px solid var(--sand)}
+.brand{display:flex;flex-direction:column;gap:5px;text-decoration:none;line-height:1}
+.brand b{font-family:'Bodoni Moda',serif;font-weight:500;font-size:30px;letter-spacing:-.5px}
+.brand small{font-family:Archivo,sans-serif;font-weight:700;font-size:9px;letter-spacing:2.4px}
+.badge{font-family:Archivo,sans-serif;font-weight:700;font-size:12px;letter-spacing:2.4px;border:1px solid var(--ink);border-radius:99px;padding:8px 16px}
+.head{padding:clamp(28px,4vw,56px) max(5vw,16px) 24px;display:flex;flex-wrap:wrap;gap:16px 48px;align-items:flex-end;justify-content:space-between;max-width:1400px;margin:0 auto}
+.head h1{font-size:clamp(38px,5vw,64px)}
+.head h1 em{font-style:italic}
+.head p{margin:0;max-width:460px;color:var(--muted);font-size:17px}
+</style>
+<header class="top">
+  <a class="brand" href="/" aria-label="The Good, volver a la web"><img src="/img/logo-the-good.svg" alt="the good" style="height:34px;width:auto;display:block"><small>WELLNESS &amp; SPORT PERFORMANCE</small></a>
+  <a class="badge" href="/" style="text-decoration:none">← VOLVER A LA WEB</a>
+</header>
+<section class="head">
+  <h1>Entra <em>antes</em> de venir.</h1>
+  <p>Gira el centro arrastrando, acércate con la rueda del ratón o con dos dedos y pulsa en cualquier zona para descubrir qué se hace en ella. Empieza por la puerta (00).</p>
+</section>
+
+<style>
+.stage{max-width:1400px;margin:0 auto;padding:0 max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:stretch}
+.canvas{position:relative;height:min(76vh,720px);min-height:420px;border-radius:22px;overflow:hidden;cursor:grab;touch-action:none;background:radial-gradient(60% 60% at 30% 30%,#f7efe3,transparent 70%),radial-gradient(70% 70% at 80% 70%,#d9c7ad,transparent 70%),#e6dac7}
+.canvas canvas{display:block}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid rgba(27,25,23,.15);border-radius:99px;padding:5px 12px 5px 5px;font-size:12px;box-shadow:0 6px 20px rgba(27,25,23,.12);transition:opacity .4s,background .3s,color .3s;white-space:nowrap;color:var(--ink)}
+.pin-n{position:relative;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:11px}
+.pin-n::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--ink);animation:ring 2.4s ease-out infinite;pointer-events:none}
+.pin-l{max-width:0;overflow:hidden;transition:max-width .4s}
+.pin:hover .pin-l,.pin.is-active .pin-l{max-width:240px}
+.pin.is-active{background:var(--ink);color:var(--bg)}.pin.is-active .pin-n{background:var(--sand);color:var(--ink)}
+.pin.is-active .pin-n::after,.pin.is-dim .pin-n::after{animation:none;opacity:0}
+.pin.is-dim{opacity:.35}
+@keyframes ring{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.9);opacity:0}}
+.reset{position:absolute;left:16px;top:16px;z-index:3;background:var(--bg);border:1px solid var(--ink);border-radius:99px;padding:10px 18px;min-height:44px}
+.hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:12px;letter-spacing:.04em;color:var(--muted);display:flex;gap:10px;align-items:center;pointer-events:none;transition:opacity .5s;white-space:nowrap}
+.hint i{width:8px;height:8px;border-radius:50%;background:var(--taupe);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.loading,.fail{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:30px;color:var(--muted);gap:10px}
+.panel{background:var(--ink);color:var(--bg);border-radius:22px;padding:32px;display:flex;flex-direction:column;gap:16px;min-height:320px}
+.idle{color:#BDB3A6;margin:auto 0}
+.panel .num{font-family:'Bodoni Moda',serif;font-style:italic;color:var(--sand);font-size:22px}
+.panel h2{font-size:clamp(28px,3vw,38px)}
+.panel .area{font-family:Archivo,sans-serif;font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--sand)}
+.panel .tag{font-family:'Bodoni Moda',serif;font-style:italic;font-size:21px;margin:0}
+.panel p{margin:0;font-size:15px;color:#d8d0c4}
+.panel ul{list-style:none;margin:0;padding:0;font-size:14px}
+.panel li{padding:9px 0;border-top:1px solid rgba(245,240,232,.14)}
+.panel .btn{align-self:flex-start;margin-top:auto;background:var(--sand);color:var(--ink);text-decoration:none;font-weight:600;border-radius:99px;padding:13px 22px}
+.zones{max-width:1400px;margin:18px auto 0;padding:0 max(5vw,16px);list-style:none;display:flex;flex-wrap:wrap;gap:10px}
+.zones button{background:none;border:1px solid rgba(27,25,23,.25);border-radius:99px;padding:10px 18px;min-height:44px;font-size:14px;color:var(--ink);transition:background .3s,color .3s}
+.zones button:hover,.zones button.on{background:var(--ink);color:var(--bg)}
+@media (max-width:980px){.stage{grid-template-columns:1fr}.canvas{height:62vh}.zones{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}.zones button{white-space:nowrap}}
+</style>
+<main>
+  <div class="stage">
+    <div class="canvas" id="tourCanvas">
+      <div class="loading" id="loading">Cargando el centro en 3D…</div>
+      <div class="pins" id="pins"></div>
+      <button class="reset" id="resetView" type="button" hidden>← Vista general</button>
+      <div class="hint" id="tourHint"><i></i> Arrastra para girar · Pulsa una zona</div>
+      <div class="fail" id="webglFail" hidden>Tu navegador no puede mostrar el modelo 3D. Consulta las zonas en la lista inferior.</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <p class="idle">Selecciona una zona del plano para ver qué se hace en ella.</p>
+    </aside>
+  </div>
+  <ul class="zones" id="zoneList"></ul>
+</main>
+
+<style>
+.foot{max-width:1400px;margin:48px auto 0;padding:28px max(5vw,16px) 40px;border-top:1px solid var(--sand);display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;font-size:14px;color:var(--muted)}
+.foot a{color:var(--ink)}
+</style>
+<footer class="foot">
+  <span>C/ Gales 39, local 3 · 28052 El Cañaveral, Madrid</span>
+  <span>Teléfono y WhatsApp: <a href="https://wa.me/34646642693">646 642 693</a></span>
+  <span>Modelo orientativo a partir del plano del centro.</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/clinic3d.js"></script>
+<script>
+{
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ZONES = window.TG_DATA.ZONES;
+  const panel = $('#panel'), resetBtn = $('#resetView'), zoneList = $('#zoneList'), hint = $('#tourHint');
+  let tour = null;
+  zoneList.innerHTML = ZONES.map((z) => `<li><button type="button" data-id="${esc(z.id)}">${esc(z.num)} · ${esc(z.name)}</button></li>`).join('');
+  function renderPanel(z) {
+    zoneList.querySelectorAll('button').forEach((b) => b.classList.toggle('on', !!z && b.dataset.id === z.id));
+    resetBtn.hidden = !z;
+    hint.style.opacity = z ? 0 : 1;
+    if (!z) { panel.innerHTML = '<p class="idle">Selecciona una zona del plano para ver qué se hace en ella.</p>'; return; }
+    panel.innerHTML = `<span class="num">${esc(z.num)}</span><h2>${esc(z.name)}</h2><span class="area">${esc(z.area)}</span>
+      <p class="tag">${esc(z.tagline)}</p><p>${esc(z.desc)}</p>
+      <ul>${z.services.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+      <a class="btn" href="https://wa.me/34646642693">${esc(z.cta || 'Pedir cita')}</a>`;
+  }
+  async function start() {
+    try {
+      const probe = document.createElement('canvas');
+      if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) throw new Error('no webgl');
+      tour = await window.initClinic3D({ host: $('#tourCanvas'), pinsHost: $('#pins'), onSelect: renderPanel });
+      $('#loading').hidden = true;
+      resetBtn.addEventListener('click', () => tour.reset());
+      tour.enter();
+    } catch (err) {
+      console.warn('3D no disponible:', err);
+      $('#loading').hidden = true;
+      $('#webglFail').hidden = false;
+      hint.hidden = true;
+    }
+  }
+  zoneList.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (tour) tour.select(b.dataset.id);
+    else renderPanel(ZONES.find((z) => z.id === b.dataset.id));
+  });
+  start();
+}
+</script>
+</body>
+</html>
