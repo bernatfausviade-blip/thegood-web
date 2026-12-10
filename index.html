@@ -91,6 +91,11 @@ h1{font-size:40px!important}h2{font-size:34px!important}
 [style*="min-height: 460px"]{min-height:300px!important}
 .tg-hide-m,.tg-full,.tg-mono{display:none!important}.tg-short{display:inline!important}.tg-logo{height:30px!important}
 .tg-eb{padding:11px 16px;font-size:14px}}
+
+.tg-live{width:8px;height:8px;border-radius:50%;background:#E8553B;display:inline-block;flex:none;box-shadow:0 0 0 0 rgba(232,85,59,.6);animation:tglive 1.6s infinite}
+@keyframes tglive{0%{box-shadow:0 0 0 0 rgba(232,85,59,.55)}70%{box-shadow:0 0 0 9px rgba(232,85,59,0)}100%{box-shadow:0 0 0 0 rgba(232,85,59,0)}}
+.tg-bar{transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.tg-live{animation:none}.tg-bar{transition:none}}
 </style>
 </head>
 <body>
@@ -137,7 +142,14 @@ h1{font-size:40px!important}h2{font-size:34px!important}
 </div>
 </div>
 <div style="flex: 0 1 300px; display: flex; flex-direction: column; align-items: center; gap: 28px">
-<img class="tg-mono" src="/tg-crema.svg" alt="" aria-hidden="true" style="width: 220px; max-width: 100%; height: auto; display: block">
+<a href="https://apertura.thegoodmadrid.com/" aria-label="Reservar plaza Early Bird" style="width: 100%; max-width: 320px; box-sizing: border-box; background: rgba(245,240,232,.97); color: #1B1917; border-radius: 22px; padding: 24px; text-decoration: none; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.35)">
+<span style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px"><span style="display: flex; align-items: center; gap: 8px; white-space: nowrap; font-family: Archivo, sans-serif; font-size: 11px; letter-spacing: 1.6px; font-weight: 700; color: #5C4A3C"><span class="tg-live"></span>EN DIRECTO</span><span id="tg-fomo-msg" style="white-space: nowrap; font-family: Archivo, sans-serif; font-size: 11px; letter-spacing: 1.6px; font-weight: 700">SOLO 100 PLAZAS</span></span>
+<span style="font-family: Archivo, sans-serif; font-size: 12px; letter-spacing: 2.4px; font-weight: 700; color: #5C4A3C">QUEDAN</span>
+<span style="display: flex; align-items: baseline; gap: 10px"><span id="tg-num" style="font-family: 'Bodoni Moda', serif; font-size: 88px; line-height: .85; font-variant-numeric: tabular-nums">100</span><span style="font-size: 15px; color: #4E4943">plazas<br>de 100</span></span>
+<span style="height: 8px; border-radius: 99px; background: #D6C8B4; overflow: hidden; display: block"><span id="tg-bar" class="tg-bar" style="display: block; height: 100%; width: 100%; border-radius: 99px; background: #1B1917"></span></span>
+<span id="tg-fomo-txt" style="font-size: 14px; line-height: 1.45; color: #4E4943">Precio Early Bird solo para las 100 primeras personas. Después, 135 €/mes.</span>
+<span style="margin-top: 4px; background: #1B1917; color: #F5F0E8; border-radius: 999px; padding: 14px 18px; text-align: center; font-weight: 600; font-size: 15px">Reservar mi plaza →</span>
+</a>
 </div>
 </div>
 <div style="border-top: 1px solid rgba(245,240,232,.25)">
@@ -197,8 +209,14 @@ h1{font-size:40px!important}h2{font-size:34px!important}
 <script>
 fetch('https://apertura.thegoodmadrid.com/api/plazas').then(function (r) { return r.json(); }).then(function (d) {
   if (typeof d.quedan !== 'number') return;
-  document.getElementById('tg-plazas').textContent = d.quedan > 0 ? d.quedan + ' PLAZAS' : 'COMPLETO';
-  document.getElementById('tg-plazas-txt').textContent = d.quedan > 0 ? 'quedan ' + d.quedan + ' de las 100 plazas' : 'las 100 plazas están cubiertas';
+  var q = d.quedan, $ = function (id) { return document.getElementById(id); };
+  $('tg-plazas').textContent = q > 0 ? q + ' PLAZAS' : 'COMPLETO';
+  $('tg-plazas-txt').textContent = q > 0 ? 'quedan ' + q + ' de las 100 plazas' : 'las 100 plazas están cubiertas';
+  $('tg-bar').style.width = Math.max(q, 2) + '%';
+  $('tg-fomo-msg').textContent = q === 0 ? 'COMPLETO' : q <= 10 ? '¡ÚLTIMAS PLAZAS!' : q <= 30 ? 'QUEDAN MUY POCAS' : q <= 60 ? 'SE ESTÁN AGOTANDO' : 'SOLO 100 PLAZAS';
+  if (q < 100) $('tg-fomo-txt').textContent = q === 0 ? 'Se han cubierto las 100 plazas. Apúntate y te avisaremos si se libera alguna.' : (100 - q) + (100 - q === 1 ? ' plaza ya reservada' : ' plazas ya reservadas') + '. Cuando se acaben, vuelve el precio normal de 135 €/mes.';
+  var n = 100, el = $('tg-num');
+  if (q < 100) var t = setInterval(function () { n = Math.max(q, n - Math.max(1, Math.ceil((n - q) / 7))); el.textContent = n; if (n === q) clearInterval(t); }, 45);
 }).catch(function () {});
 </script>
 </body>
