@@ -118,7 +118,7 @@ h1{font-size:40px!important}h2{font-size:34px!important}
 <div style="flex: none; margin-left: auto; display: flex; gap: 14px; align-items: center; white-space: nowrap">
 <span title="Disponible a partir de la apertura" style="font-size: 14px; display: flex; align-items: center; gap: 6px; min-height: 44px; color: #1B1917; cursor: default">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg><span class="tg-hide-m">Área cliente</span></span>
-<a class="tg-eb" href="https://apertura.thegoodmadrid.com/"><span class="tg-dot" aria-hidden="true"></span><span class="tg-full">Promoción Early Bird</span><span class="tg-short">Early Bird</span><b class="tg-hide-m">100 PLAZAS</b></a>
+<a class="tg-eb" href="https://apertura.thegoodmadrid.com/"><span class="tg-dot" aria-hidden="true"></span><span class="tg-full">Promoción Early Bird</span><span class="tg-short">Early Bird</span><b class="tg-hide-m" id="tg-plazas">100 PLAZAS</b></a>
 </div>
 </div>
 </header>
@@ -133,7 +133,7 @@ h1{font-size:40px!important}h2{font-size:34px!important}
 <p style="margin: 0; font-size: 19px; line-height: 1.6; max-width: 580px; color: #E9E2D7">Disfruta de todo lo que necesitas para cuidarte en un único espacio. Hemos diseñado un concepto en el que ponemos a tu disposición lo necesario para que, día a día, te encuentres mejor a través de mejorar tu salud.</p>
 <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
 <a href="https://apertura.thegoodmadrid.com/" style="background: #D6C8B4; color: #1B1917; padding: 17px 30px; border-radius: 999px; font-weight: 600; text-decoration: none; font-size: 16px; display: inline-flex; align-items: center; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25)"><span class="tg-dot" style="background: #1B1917" aria-hidden="true"></span>Apúntate a la promoción Early Bird</a>
-<span style="font-size: 15px; line-height: 1.5; color: #E9E2D7">3 clases a la semana a <strong style="color: #F5F0E8">120 €/mes</strong> <s style="opacity: .7">135 €</s> durante los 3 primeros meses · solo para los 100 primeros inscritos.</span>
+<span style="font-size: 15px; line-height: 1.5; color: #E9E2D7">3 clases a la semana a <strong style="color: #F5F0E8">120 €/mes</strong> <s style="opacity: .7">135 €</s> durante los 3 primeros meses · <span id="tg-plazas-txt">solo para los 100 primeros inscritos</span>.</span>
 </div>
 </div>
 <div style="flex: 0 1 300px; display: flex; flex-direction: column; align-items: center; gap: 28px">
@@ -194,5 +194,12 @@ h1{font-size:40px!important}h2{font-size:34px!important}
 </footer>
 
 </div>
+<script>
+fetch('https://apertura.thegoodmadrid.com/api/plazas').then(function (r) { return r.json(); }).then(function (d) {
+  if (typeof d.quedan !== 'number') return;
+  document.getElementById('tg-plazas').textContent = d.quedan > 0 ? d.quedan + ' PLAZAS' : 'COMPLETO';
+  document.getElementById('tg-plazas-txt').textContent = d.quedan > 0 ? 'quedan ' + d.quedan + ' de las 100 plazas' : 'las 100 plazas están cubiertas';
+}).catch(function () {});
+</script>
 </body>
 </html>
